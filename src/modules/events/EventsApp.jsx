@@ -689,85 +689,90 @@ const EventsApp = (function() {
                             aria-label={eventToEdit ? "Редагувати подію" : "Додати нову подію"}
                             className="bg-[#17181b] border border-[#2e3138] rounded-sm w-full max-w-4xl flex flex-col max-h-[90vh] text-[#f3f4f6] overscroll-contain"
                         >
-                            <div className="flex items-center justify-between px-4 py-3 border-b border-[#2e3138] bg-[#17181b] sticky top-0 z-10">
-                                <h2 className="text-base font-bold text-[#f3f4f6] flex items-center gap-2">
+                            <div className="flex items-center justify-between px-4 py-2 border-b border-[#2e3138] bg-[#17181b] sticky top-0 z-10">
+                                <h2 className="text-sm font-bold text-[#f3f4f6] flex items-center gap-2">
                                     <Icon name={eventToEdit ? "edit" : "plus-circle"} className="w-4 h-4 text-[#4c8ed9]" />
                                     {eventToEdit ? "Редагувати подію" : "Додати нову подію"}
                                 </h2>
-                                <button type="button" aria-label="Закрити форму події" onClick={onClose} className="p-1.5 hover:bg-[#222429] border border-transparent hover:border-[#2e3138] rounded-sm text-[#b8bec8] hover:text-[#f3f4f6] transition-colors">
+                                <button type="button" aria-label="Закрити форму події" onClick={onClose} className="p-1 hover:bg-[#222429] border border-transparent hover:border-[#2e3138] rounded-sm text-[#b8bec8] hover:text-[#f3f4f6] transition-colors">
                                     <Icon name="x" className="w-4 h-4" />
                                 </button>
                             </div>
                             
-                            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-5 bg-[#101113]">
-                                {/* ТИП ПОДІЇ */}
-                                <div className="space-y-2.5">
-                                    <h3 className="text-xs font-semibold text-[#b8bec8] uppercase tracking-wider border-b border-[#2e3138] pb-1">Тип події</h3>
-                                    <div className="flex flex-wrap gap-2">
+                            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#101113]">
+                                {/* ТИП ПОДІЇ + ПРАПОРЦІ (+ ДАТА/ЧАС ДЛЯ ІНШИХ УРАЖЕНЬ) */}
+                                <div className="bg-[#17181b] border border-[#2e3138] rounded-sm px-2.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center gap-1.5">
                                         {Object.values(EVENT_TYPES).map(type => (
-                                            <label key={type} className={`flex items-center gap-2 px-3 py-1.5 rounded-sm border cursor-pointer transition-colors select-none text-xs ${formData.types.includes(type) ? 'bg-[#2b67ab]/25 border-[#4c8ed9] text-[#f3f4f6]' : 'bg-[#17181b] border-[#2e3138] text-[#b8bec8] hover:border-[#3c404a] hover:text-[#f3f4f6]'}`}>
+                                            <label key={type} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-sm border cursor-pointer transition-colors select-none text-xs ${formData.types.includes(type) ? 'bg-[#2b67ab]/25 border-[#4c8ed9] text-[#f3f4f6]' : 'bg-[#101113] border-[#2e3138] text-[#b8bec8] hover:border-[#3c404a] hover:text-[#f3f4f6]'}`}>
                                                 <input type="checkbox" className="hidden" checked={formData.types.includes(type)} onChange={() => toggleType(type)} />
                                                 <Icon name={formData.types.includes(type) ? "check-square" : "square"} className="w-3.5 h-3.5 shrink-0 text-[#4c8ed9]" />
                                                 <span className="font-semibold">{type}</span>
                                             </label>
                                         ))}
-                                    </div>
-                                    <div className="flex flex-wrap gap-4 mt-2">
-                                        <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#cbd5e1] hover:text-white transition-colors">
-                                            <input type="checkbox" checked={formData.isFireContact} onChange={e => setFormData(p => ({...p, isFireContact: e.target.checked}))} className="w-4 h-4 rounded-sm bg-[#17181b] border-[#2e3138] accent-[#4c8ed9]" />
+                                        <span className="text-[#2e3138] mx-0.5 hidden sm:inline">|</span>
+                                        <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-[#cbd5e1] hover:text-white transition-colors">
+                                            <input type="checkbox" checked={formData.isFireContact} onChange={e => setFormData(p => ({...p, isFireContact: e.target.checked}))} className="w-3.5 h-3.5 rounded-sm bg-[#101113] border-[#2e3138] accent-[#4c8ed9]" />
                                             Вогневий контакт
                                         </label>
-                                        <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#cbd5e1] hover:text-white transition-colors">
-                                            <input type="checkbox" checked={formData.isRealEvent} onChange={e => setFormData(p => ({...p, isRealEvent: e.target.checked}))} className="w-4 h-4 rounded-sm bg-[#17181b] border-[#2e3138] accent-[#4c8ed9]" />
+                                        <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-[#cbd5e1] hover:text-white transition-colors ml-1">
+                                            <input type="checkbox" checked={formData.isRealEvent} onChange={e => setFormData(p => ({...p, isRealEvent: e.target.checked}))} className="w-3.5 h-3.5 rounded-sm bg-[#101113] border-[#2e3138] accent-[#4c8ed9]" />
                                             Подія реальна
                                         </label>
                                     </div>
+                                    {(!isAssault && !isUdp) && (
+                                        <div className="flex items-center gap-1.5 tabular-nums">
+                                            <Icon name="calendar-clock" className="w-3.5 h-3.5 text-[#d99b26] shrink-0" />
+                                            <input aria-label="Дата події" type="date" value={formData.actionDetails.startDate} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, startDate: e.target.value}}))} className="bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
+                                            <input aria-label="Час події" type="time" value={formData.actionDetails.startTime} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, startTime: e.target.value}}))} className="bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* ДЕТАЛІ ДІЙ (ШД / УПД) */}
                                 {(isAssault || isUdp) && (
-                                    <div className="space-y-3 bg-[#17181b] p-3.5 rounded-sm border border-[#2e3138]">
-                                        <h3 className="text-xs font-semibold text-[#d99b26] uppercase tracking-wider flex items-center gap-2 border-b border-[#2e3138] pb-1.5">
-                                            <Icon name={isAssault ? "shield-alert" : "map"} className="w-4 h-4" /> 
+                                    <div className="space-y-2 bg-[#17181b] p-2.5 rounded-sm border border-[#2e3138]">
+                                        <h3 className="text-[11px] font-semibold text-[#d99b26] uppercase tracking-wider flex items-center gap-1.5 border-b border-[#2e3138] pb-1">
+                                            <Icon name={isAssault ? "shield-alert" : "map"} className="w-3.5 h-3.5" /> 
                                             Деталі {isAssault ? "Штурмових Дій (ШД)" : "Ударно-пошукових дій (УПД)"}
                                         </h3>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                                             <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Дата початку</label>
-                                                <input type="date" value={formData.actionDetails.startDate} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, startDate: e.target.value}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" required={(isAssault || isUdp)} />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Дата початку</label>
+                                                <input type="date" value={formData.actionDetails.startDate} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, startDate: e.target.value}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" required={(isAssault || isUdp)} />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Час початку</label>
-                                                <input type="time" value={formData.actionDetails.startTime} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, startTime: e.target.value}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Час початку</label>
+                                                <input type="time" value={formData.actionDetails.startTime} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, startTime: e.target.value}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
                                             </div>
                                             {!isAssault && (
                                                 <div>
-                                                    <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Дата закінчення</label>
-                                                    <input type="date" value={formData.actionDetails.endDate} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, endDate: e.target.value}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
+                                                    <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Дата закінчення</label>
+                                                    <input type="date" value={formData.actionDetails.endDate} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, endDate: e.target.value}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
                                                 </div>
                                             )}
                                             <div className={isAssault ? "md:col-span-2 lg:col-span-2" : ""}>
-                                                <label className="text-xs font-semibold text-[#b8bec8] mb-1 flex items-center justify-between gap-2">
+                                                <label className="text-[11px] font-semibold text-[#b8bec8] mb-0.5 flex items-center justify-between gap-2">
                                                     <span>Час закінчення</span>
                                                     {isAssault && !formData.actionDetails.endTime && <span className="text-[10px] text-[#f3a3a0] font-semibold">Обов'язково для закриття ШД</span>}
                                                 </label>
-                                                <input type="time" value={formData.actionDetails.endTime} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, endTime: e.target.value}}))} className={`w-full bg-[#101113] border rounded-sm px-2.5 py-1.5 text-xs tabular-nums focus:outline-none ${isAssault && !formData.actionDetails.endTime ? 'border-[#d99b26] text-[#d99b26]' : 'border-[#2e3138] text-[#f3f4f6] focus:border-[#4c8ed9]'}`} />
+                                                <input type="time" value={formData.actionDetails.endTime} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, endTime: e.target.value}}))} className={`w-full bg-[#101113] border rounded-sm px-2 py-1 text-xs tabular-nums focus:outline-none ${isAssault && !formData.actionDetails.endTime ? 'border-[#d99b26] text-[#d99b26]' : 'border-[#2e3138] text-[#f3f4f6] focus:border-[#4c8ed9]'}`} />
                                             </div>
                                             
                                             <div className="lg:col-span-2">
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Хто проводить (Позивні)</label>
-                                                <input type="text" value={formData.actionDetails.conductedBy} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, conductedBy: e.target.value}}))} placeholder="Напр. Вовк, Сокіл..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Хто проводить (Позивні)</label>
+                                                <input type="text" value={formData.actionDetails.conductedBy} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, conductedBy: e.target.value}}))} placeholder="Напр. Вовк, Сокіл..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Документальне місце</label>
-                                                <input type="text" list="docLoc-suggestions" value={formData.actionDetails.docLoc} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, docLoc: e.target.value}}))} placeholder="Офіційна назва..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Документальне місце</label>
+                                                <input type="text" list="docLoc-suggestions" value={formData.actionDetails.docLoc} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, docLoc: e.target.value}}))} placeholder="Офіційна назва..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
                                                 <datalist id="docLoc-suggestions">
                                                     {dictionaryOptions('docPlaces', uniqueDocLocs, formData.actionDetails.docLoc).map(loc => <option key={loc} value={loc} />)}
                                                 </datalist>
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Фактичне місце</label>
-                                                <input type="text" list="factLoc-suggestions" value={formData.actionDetails.factLoc} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, factLoc: e.target.value}}))} placeholder="Реальна позиція..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Фактичне місце</label>
+                                                <input type="text" list="factLoc-suggestions" value={formData.actionDetails.factLoc} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, factLoc: e.target.value}}))} placeholder="Реальна позиція..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
                                                 <datalist id="factLoc-suggestions">
                                                     {dictionaryOptions('actualPlaces', uniqueFactLocs, formData.actionDetails.factLoc).map(loc => <option key={loc} value={loc} />)}
                                                 </datalist>
@@ -776,25 +781,25 @@ const EventsApp = (function() {
                                             {isAssault && (
                                                 <>
                                                     <div className="lg:col-span-2">
-                                                        <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Напрямок штурму</label>
-                                                        <input type="text" value={formData.actionDetails.direction} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, direction: e.target.value}}))} placeholder="Напр. З лісу, південний напрямок..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
+                                                        <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Напрямок штурму</label>
+                                                        <input type="text" value={formData.actionDetails.direction} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, direction: e.target.value}}))} placeholder="Напр. З лісу, південний напрямок..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Наш о/с на позиції</label>
-                                                        <input type="number" min="0" value={formData.actionDetails.friendlyCount} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, friendlyCount: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
+                                                        <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Наш о/с на позиції</label>
+                                                        <input type="number" min="0" value={formData.actionDetails.friendlyCount} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, friendlyCount: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Кількість ворогів (група)</label>
-                                                        <input type="number" min="0" value={formData.actionDetails.enemySize} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, enemySize: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
+                                                        <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Кількість ворогів (група)</label>
+                                                        <input type="number" min="0" value={formData.actionDetails.enemySize} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, enemySize: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
                                                     </div>
-                                                    <div className="flex items-center gap-2 mt-2">
-                                                        <input type="checkbox" id="hasVehicles" checked={formData.actionDetails.hasVehicles} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, hasVehicles: e.target.checked}}))} className="w-4 h-4 rounded-sm bg-[#101113] border-[#2e3138] accent-[#4c8ed9] cursor-pointer" />
+                                                    <div className="flex items-center gap-1.5 mt-1">
+                                                        <input type="checkbox" id="hasVehicles" checked={formData.actionDetails.hasVehicles} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, hasVehicles: e.target.checked}}))} className="w-3.5 h-3.5 rounded-sm bg-[#101113] border-[#2e3138] accent-[#4c8ed9] cursor-pointer" />
                                                         <label htmlFor="hasVehicles" className="text-xs font-semibold text-[#cbd5e1] cursor-pointer">Наявна техніка ворога</label>
                                                     </div>
                                                     {formData.actionDetails.hasVehicles && (
                                                         <div className="lg:col-span-3">
-                                                            <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Опис техніки</label>
-                                                            <input type="text" value={formData.actionDetails.vehicleDetails} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, vehicleDetails: e.target.value}}))} placeholder="Напр. 2 БМП, 1 Танк..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
+                                                            <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Опис техніки</label>
+                                                            <input type="text" value={formData.actionDetails.vehicleDetails} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, vehicleDetails: e.target.value}}))} placeholder="Напр. 2 БМП, 1 Танк..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
                                                         </div>
                                                     )}
                                                 </>
@@ -804,35 +809,35 @@ const EventsApp = (function() {
                                 )}
 
                                 {/* ВТРАТИ ПРОТИВНИКА */}
-                                <div className="space-y-2.5">
-                                    <div className="flex items-center justify-between border-b border-[#2e3138] pb-1.5">
-                                        <h3 className="text-xs font-semibold text-[#f3a3a0] uppercase tracking-wider flex items-center gap-2">
-                                            <Icon name="crosshair" className="w-4 h-4" /> Втрати Противника
+                                <div className="space-y-1.5">
+                                    <div className="flex items-center justify-between pb-1 border-b border-[#2e3138]">
+                                        <h3 className="text-[11px] font-semibold text-[#f3a3a0] uppercase tracking-wider flex items-center gap-1.5">
+                                            <Icon name="crosshair" className="w-3.5 h-3.5" /> Втрати Противника
                                         </h3>
-                                        <button type="button" onClick={addEnemyLoss} className="text-xs font-semibold bg-[#222429] hover:bg-[#282b31] border border-[#2e3138] hover:border-[#3c404a] text-[#f3f4f6] px-3 py-1 rounded-sm flex items-center gap-1.5 transition-colors">
-                                            <Icon name="plus" className="w-3.5 h-3.5" /> Додати ураження
+                                        <button type="button" onClick={addEnemyLoss} className="text-[11px] font-semibold bg-[#222429] hover:bg-[#282b31] border border-[#2e3138] hover:border-[#3c404a] text-[#f3f4f6] px-2.5 py-1 rounded-sm flex items-center gap-1 transition-colors">
+                                            <Icon name="plus" className="w-3 h-3" /> Додати ураження
                                         </button>
                                     </div>
                                     
                                     {formData.enemyLosses.length === 0 ? (
-                                        <div className="text-center py-5 text-xs text-[#989fa9] border border-dashed border-[#2e3138] rounded-sm bg-[#17181b]">
-                                            Немає записів про втрати ворога. Натисніть "Додати ураження".
+                                        <div className="text-center py-3 text-xs text-[#989fa9] border border-dashed border-[#2e3138] rounded-sm bg-[#17181b]">
+                                            Немає записів про втрати ворога. Натисніть «Додати ураження».
                                         </div>
                                     ) : (
-                                        <div className="space-y-2.5">
+                                        <div className="space-y-2">
                                             {formData.enemyLosses.map((loss, idx) => (
-                                                <div key={loss.id} className="flex flex-col bg-[#17181b] p-3 rounded-sm border border-[#2e3138] gap-2.5">
+                                                <div key={loss.id} className="flex flex-col bg-[#17181b] p-2.5 rounded-sm border border-[#2e3138] gap-2">
                                                     
                                                     {/* Шапка ураження з кнопкою видалення */}
-                                                    <div className="flex items-center justify-between pb-1.5 border-b border-[#2e3138]">
+                                                    <div className="flex items-center justify-between pb-1 border-b border-[#2e3138]">
                                                         <span className="text-[11px] font-semibold text-[#b8bec8] uppercase tracking-wider flex items-center gap-1.5 tabular-nums">
-                                                            <Icon name="crosshair" className="w-3.5 h-3.5 text-[#f3a3a0]" />
+                                                            <Icon name="crosshair" className="w-3 h-3 text-[#f3a3a0]" />
                                                             Ураження #{idx + 1}
                                                         </span>
                                                         <button 
                                                             type="button" 
                                                             onClick={() => removeEnemyLoss(loss.id)} 
-                                                            className="text-[#b8bec8] hover:text-[#f3a3a0] p-1 hover:bg-[#d9534f]/10 rounded-sm transition-colors" 
+                                                            className="text-[#b8bec8] hover:text-[#f3a3a0] p-0.5 hover:bg-[#d9534f]/10 rounded-sm transition-colors" 
                                                             title="Видалити ураження"
                                                         >
                                                             <Icon name="trash-2" className="w-3.5 h-3.5" />
@@ -840,55 +845,55 @@ const EventsApp = (function() {
                                                     </div>
 
                                                     {/* Ряд параметрів: Зброя, Хто наносив, Час ураження */}
-                                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                                         <div>
-                                                            <label className="block text-[10px] font-semibold text-[#b8bec8] mb-1 uppercase">Засіб ураження</label>
-                                                            <select value={loss.weapon} onChange={e => updateEnemyLoss(loss.id, 'weapon', e.target.value)} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
+                                                            <label className="block text-[10px] font-semibold text-[#b8bec8] mb-0.5 uppercase">Засіб ураження</label>
+                                                            <select value={loss.weapon} onChange={e => updateEnemyLoss(loss.id, 'weapon', e.target.value)} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
                                                                 {dictionaryOptions('weapons', settings.weapons, loss.weapon).map(w => <option key={w} value={w}>{w}</option>)}
                                                             </select>
                                                         </div>
                                                         <div>
-                                                            <label className="block text-[10px] font-semibold text-[#b8bec8] mb-1 uppercase">Хто наносив ураження (наші)</label>
-                                                            <input type="text" placeholder="Позивний / Підрозділ" value={loss.inflicter} onChange={e => updateEnemyLoss(loss.id, 'inflicter', e.target.value)} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
+                                                            <label className="block text-[10px] font-semibold text-[#b8bec8] mb-0.5 uppercase">Хто наносив ураження (наші)</label>
+                                                            <input type="text" placeholder="Позивний / Підрозділ" value={loss.inflicter} onChange={e => updateEnemyLoss(loss.id, 'inflicter', e.target.value)} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]" />
                                                         </div>
                                                         <div>
-                                                            <label className="text-[10px] font-semibold text-[#d99b26] mb-1 uppercase flex items-center gap-1">
+                                                            <label className="text-[10px] font-semibold text-[#d99b26] mb-0.5 uppercase flex items-center gap-1">
                                                                 <Icon name="clock" className="w-3 h-3 text-[#d99b26]" /> Час ураження
                                                             </label>
-                                                            <input type="time" value={loss.time || ''} onChange={e => updateEnemyLoss(loss.id, 'time', e.target.value)} className="w-full bg-[#101113] border border-[#d99b26]/50 rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#d99b26]" />
+                                                            <input type="time" value={loss.time || ''} onChange={e => updateEnemyLoss(loss.id, 'time', e.target.value)} className="w-full bg-[#101113] border border-[#d99b26]/50 rounded-sm px-2 py-1 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#d99b26]" />
                                                         </div>
                                                     </div>
 
                                                     {/* Компактна сітка лічильників втрат (6 колонок) */}
-                                                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-0.5 tabular-nums">
-                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1.5 text-center">
-                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-1 truncate" title="200 (Вбито)">200 (Вбито)</label>
-                                                            <input type="number" min="0" value={loss.count200} onChange={e => updateEnemyLoss(loss.id, 'count200', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-2 py-1 text-xs font-mono font-bold text-[#f3a3a0] focus:border-[#d9534f] text-center focus:outline-none" />
+                                                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 tabular-nums">
+                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1 text-center">
+                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-0.5 truncate" title="200 (Вбито)">200 (Вбито)</label>
+                                                            <input type="number" min="0" value={loss.count200} onChange={e => updateEnemyLoss(loss.id, 'count200', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-1.5 py-0.5 text-xs font-mono font-bold text-[#f3a3a0] focus:border-[#d9534f] text-center focus:outline-none" />
                                                         </div>
-                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1.5 text-center">
-                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-1 truncate" title="Не підтверджено">200* (Ймов.)</label>
-                                                            <input type="number" min="0" value={loss.count200Unconfirmed} onChange={e => updateEnemyLoss(loss.id, 'count200Unconfirmed', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-2 py-1 text-xs font-mono font-bold text-[#e5989b] focus:border-[#d9534f] text-center focus:outline-none" />
+                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1 text-center">
+                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-0.5 truncate" title="Не підтверджено">200* (Ймов.)</label>
+                                                            <input type="number" min="0" value={loss.count200Unconfirmed} onChange={e => updateEnemyLoss(loss.id, 'count200Unconfirmed', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-1.5 py-0.5 text-xs font-mono font-bold text-[#e5989b] focus:border-[#d9534f] text-center focus:outline-none" />
                                                         </div>
-                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1.5 text-center">
-                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-1 truncate" title="Виявлені тіла, невідомо хто знищив">Вияв. 200</label>
-                                                            <input type="number" min="0" value={loss.count200Discovered} onChange={e => updateEnemyLoss(loss.id, 'count200Discovered', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-2 py-1 text-xs font-mono font-bold text-[#93a2b8] focus:border-[#4c8ed9] text-center focus:outline-none" />
+                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1 text-center">
+                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-0.5 truncate" title="Виявлені тіла, невідомо хто знищив">Вияв. 200</label>
+                                                            <input type="number" min="0" value={loss.count200Discovered} onChange={e => updateEnemyLoss(loss.id, 'count200Discovered', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-1.5 py-0.5 text-xs font-mono font-bold text-[#93a2b8] focus:border-[#4c8ed9] text-center focus:outline-none" />
                                                         </div>
-                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1.5 text-center">
-                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-1 truncate" title="300 (Поранені)">300 (Поран.)</label>
-                                                            <input type="number" min="0" value={loss.count300} onChange={e => updateEnemyLoss(loss.id, 'count300', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-2 py-1 text-xs font-mono font-bold text-[#d99b26] focus:border-[#d99b26] text-center focus:outline-none" />
+                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1 text-center">
+                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-0.5 truncate" title="300 (Поранені)">300 (Поран.)</label>
+                                                            <input type="number" min="0" value={loss.count300} onChange={e => updateEnemyLoss(loss.id, 'count300', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-1.5 py-0.5 text-xs font-mono font-bold text-[#d99b26] focus:border-[#d99b26] text-center focus:outline-none" />
                                                         </div>
-                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1.5 text-center">
-                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-1 truncate" title="Вкажіть кількість вбитих полонених">Заг. полонені</label>
-                                                            <input type="number" min="0" value={loss.count200POW} onChange={e => updateEnemyLoss(loss.id, 'count200POW', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-2 py-1 text-xs font-mono font-bold text-[#f3a3a0] focus:border-[#d9534f] text-center focus:outline-none" />
+                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1 text-center">
+                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-0.5 truncate" title="Вкажіть кількість вбитих полонених">Заг. полонені</label>
+                                                            <input type="number" min="0" value={loss.count200POW} onChange={e => updateEnemyLoss(loss.id, 'count200POW', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-1.5 py-0.5 text-xs font-mono font-bold text-[#f3a3a0] focus:border-[#d9534f] text-center focus:outline-none" />
                                                         </div>
-                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1.5 text-center">
-                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-1 truncate" title="Полон">Полон</label>
-                                                            <input type="number" min="0" value={loss.countPOW} onChange={e => updateEnemyLoss(loss.id, 'countPOW', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-2 py-1 text-xs font-mono font-bold text-[#3da372] focus:border-[#3da372] text-center focus:outline-none" />
+                                                        <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-1 text-center">
+                                                            <label className="block text-[9.5px] font-semibold text-[#b8bec8] uppercase tracking-wider mb-0.5 truncate" title="Полон">Полон</label>
+                                                            <input type="number" min="0" value={loss.countPOW} onChange={e => updateEnemyLoss(loss.id, 'countPOW', parseInt(e.target.value)||0)} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-1.5 py-0.5 text-xs font-mono font-bold text-[#3da372] focus:border-[#3da372] text-center focus:outline-none" />
                                                         </div>
                                                     </div>
 
                                                     {/* Динамічні інпути для позивних */}
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pl-1">
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 pl-1">
                                                         <CallsignArrayInput count={loss.count200} values={loss.callsigns200} onChange={v => updateEnemyLoss(loss.id, 'callsigns200', v)} label="200 (Вбиті)" colorClass="text-[#f3a3a0]" />
                                                         <CallsignArrayInput count={loss.count200Unconfirmed} values={loss.callsigns200Unconfirmed} onChange={v => updateEnemyLoss(loss.id, 'callsigns200Unconfirmed', v)} label="200* (Ймовірно)" colorClass="text-[#e5989b]" />
                                                         <CallsignArrayInput count={loss.count200Discovered} values={loss.callsigns200Discovered} onChange={v => updateEnemyLoss(loss.id, 'callsigns200Discovered', v)} label="Виявлені 200" colorClass="text-[#b8bec8]" />
@@ -902,55 +907,37 @@ const EventsApp = (function() {
                                     )}
                                 </div>
 
-                                {(!isAssault && !isUdp) && (
-                                    <div className="space-y-3 bg-[#17181b] p-3.5 rounded-sm border border-[#2e3138]">
-                                        <h3 className="text-xs font-semibold text-[#d99b26] uppercase tracking-wider flex items-center gap-2">
-                                            <Icon name="calendar-clock" className="w-4 h-4" /> Дата та час події
-                                        </h3>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Дата</label>
-                                                <input type="date" value={formData.actionDetails.startDate} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, startDate: e.target.value}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Час</label>
-                                                <input type="time" value={formData.actionDetails.startTime} onChange={e => setFormData(p => ({...p, actionDetails: {...p.actionDetails, startTime: e.target.value}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
                                 {/* НАШІ ВТРАТИ */}
                                 {(isAssault || isUdp) && (
-                                    <div className="space-y-3 bg-[#17181b] p-3.5 rounded-sm border border-[#4c8ed9]/40">
-                                        <h3 className="text-xs font-semibold text-[#4c8ed9] uppercase tracking-wider border-b border-[#2e3138] pb-1.5 flex items-center gap-2">
-                                            <Icon name="users" className="w-4 h-4" /> Наші втрати (під час {isAssault ? 'ШД' : 'УПД'})
+                                    <div className="space-y-2 bg-[#17181b] p-2.5 rounded-sm border border-[#4c8ed9]/40">
+                                        <h3 className="text-[11px] font-semibold text-[#4c8ed9] uppercase tracking-wider border-b border-[#2e3138] pb-1 flex items-center gap-1.5">
+                                            <Icon name="users" className="w-3.5 h-3.5" /> Наші втрати (під час {isAssault ? 'ШД' : 'УПД'})
                                         </h3>
-                                        <div className="grid grid-cols-3 md:grid-cols-5 gap-3 tabular-nums">
+                                        <div className="grid grid-cols-3 md:grid-cols-5 gap-2 tabular-nums">
                                             <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">200 (Загиблі)</label>
-                                                <input type="number" min="0" value={formData.friendlyLosses.count200} onChange={e => setFormData(p => ({...p, friendlyLosses: {...p.friendlyLosses, count200: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#4c8ed9] font-mono text-[#f3f4f6]" />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">200 (Загиблі)</label>
+                                                <input type="number" min="0" value={formData.friendlyLosses.count200} onChange={e => setFormData(p => ({...p, friendlyLosses: {...p.friendlyLosses, count200: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#4c8ed9] font-mono text-[#f3f4f6]" />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">300 (Поранені)</label>
-                                                <input type="number" min="0" value={formData.friendlyLosses.count300} onChange={e => setFormData(p => ({...p, friendlyLosses: {...p.friendlyLosses, count300: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#4c8ed9] font-mono text-[#f3f4f6]" />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">300 (Поранені)</label>
+                                                <input type="number" min="0" value={formData.friendlyLosses.count300} onChange={e => setFormData(p => ({...p, friendlyLosses: {...p.friendlyLosses, count300: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#4c8ed9] font-mono text-[#f3f4f6]" />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">ЗБВ (Зниклі)</label>
-                                                <input type="number" min="0" value={formData.friendlyLosses.countZBV} onChange={e => setFormData(p => ({...p, friendlyLosses: {...p.friendlyLosses, countZBV: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#4c8ed9] font-mono text-[#f3f4f6]" />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">ЗБВ (Зниклі)</label>
+                                                <input type="number" min="0" value={formData.friendlyLosses.countZBV} onChange={e => setFormData(p => ({...p, friendlyLosses: {...p.friendlyLosses, countZBV: parseInt(e.target.value)||0}}))} className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#4c8ed9] font-mono text-[#f3f4f6]" />
                                             </div>
                                             <div className="col-span-3 md:col-span-2">
-                                                <label className="block text-xs font-semibold text-[#b8bec8] mb-1">Деталі / Позивні</label>
-                                                <input type="text" value={formData.friendlyLosses.details} onChange={e => setFormData(p => ({...p, friendlyLosses: {...p.friendlyLosses, details: e.target.value}}))} placeholder="Короткий опис..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#4c8ed9] text-[#f3f4f6]" />
+                                                <label className="block text-[11px] font-semibold text-[#b8bec8] mb-0.5">Деталі / Позивні</label>
+                                                <input type="text" value={formData.friendlyLosses.details} onChange={e => setFormData(p => ({...p, friendlyLosses: {...p.friendlyLosses, details: e.target.value}}))} placeholder="Короткий опис..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#4c8ed9] text-[#f3f4f6]" />
                                             </div>
                                         </div>
                                     </div>
                                 )}
 
                                 {/* ДОДАТКОВО */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-semibold text-[#b8bec8] uppercase tracking-wider border-b border-[#2e3138] pb-1">Короткий опис події</h3>
-                                    <textarea value={formData.description} onChange={e => setFormData(p => ({...p, description: e.target.value}))} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-3 py-2 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9] h-20 resize-none" placeholder="Додаткова інформація..."></textarea>
+                                <div className="space-y-1">
+                                    <label className="block text-[11px] font-semibold text-[#b8bec8] uppercase tracking-wider">Короткий опис події</label>
+                                    <textarea value={formData.description} onChange={e => setFormData(p => ({...p, description: e.target.value}))} className="w-full bg-[#17181b] border border-[#2e3138] rounded-sm px-2.5 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9] h-14 resize-y" placeholder="Координати, додаткова інформація..."></textarea>
                                 </div>
                                 
                                 <datalist id="personnel-callsigns-list">
@@ -971,7 +958,7 @@ const EventsApp = (function() {
                                 
                             </form>
                             
-                            <div className="px-4 py-3 border-t border-[#2e3138] bg-[#17181b] flex justify-end gap-2 sticky bottom-0 z-10">
+                            <div className="px-4 py-2 border-t border-[#2e3138] bg-[#17181b] flex justify-end gap-2 sticky bottom-0 z-10">
                                 <button type="button" onClick={onClose} className="px-4 py-1.5 rounded-sm text-xs font-semibold text-[#cbd5e1] bg-[#222429] hover:bg-[#282b31] border border-[#2e3138] transition-colors">
                                     Скасувати
                                 </button>
@@ -1158,7 +1145,7 @@ const EventsApp = (function() {
                 const vehicleDetails = event.actionDetails?.vehicleDetails;
 
                 return (
-                    <div className={`relative rounded-sm p-3 flex flex-col gap-2 transition-colors group overflow-hidden ${
+                    <div className={`relative rounded-sm px-2.5 py-2 flex flex-col gap-1.5 transition-colors group overflow-hidden ${
                         isUnclosedAssault 
                             ? 'bg-[#17181b] border border-[#d9534f] border-l-[3px]' 
                             : 'bg-[#17181b] border border-[#3a3e47] hover:border-[#464b57]'
@@ -1273,7 +1260,7 @@ const EventsApp = (function() {
                         )}
 
                         {/* Підсумок втрат сторін та деталізація уражень */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2e3138] text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[#2e3138] text-xs">
                             <div className="flex flex-wrap items-center gap-2">
                                 {/* Загальні втрати противника */}
                                 <div className="flex flex-wrap gap-1.5 items-center tabular-nums">
@@ -1341,9 +1328,9 @@ const EventsApp = (function() {
                                 role="region"
                                 aria-label="Опис події"
                                 title="Натисніть або наведіть для перегляду повного тексту"
-                                className="text-xs text-[#dbe4ef] border-t border-[#2e3138] pt-2 leading-relaxed whitespace-pre-wrap break-words line-clamp-2 hover:line-clamp-none focus:line-clamp-none focus:outline-none cursor-pointer"
+                                className="text-xs text-[#dbe4ef] border-t border-[#2e3138] pt-1.5 leading-snug whitespace-pre-wrap break-words line-clamp-2 hover:line-clamp-none focus:line-clamp-none focus:outline-none cursor-pointer"
                             >
-                                <span className="text-[#989fa9] font-semibold uppercase tracking-wider text-[10px] block mb-0.5">Опис події:</span>
+                                <span className="text-[#989fa9] font-semibold uppercase tracking-wider text-[10px] mr-1.5">Опис:</span>
                                 {event.description}
                             </div>
                         )}
@@ -1490,93 +1477,78 @@ const EventsApp = (function() {
                 );
                 
                 return (
-                    <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-[#101113] text-[#f3f4f6]">
-                        <div className="w-full max-w-[2400px] px-1 lg:px-3 mx-auto">
-                            <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
-                                <div>
-                                    <h1 className="text-xl font-bold text-[#f3f4f6] tracking-tight">Стрічка подій</h1>
-                                    <p className="text-xs text-[#b8bec8] mt-0.5">N — нова подія · пошук по опису, позивних і засобах</p>
+                    <div className="flex-1 overflow-y-auto px-3 py-2.5 md:px-4 bg-[#101113] text-[#f3f4f6]">
+                        <div className="w-full max-w-[2400px] mx-auto">
+                            <div className="flex flex-wrap justify-between items-center mb-2 gap-2">
+                                <div className="flex items-baseline gap-2.5 flex-wrap">
+                                    <h1 className="text-base font-bold text-[#f3f4f6] tracking-tight">Стрічка подій</h1>
+                                    <span className="text-[11px] text-[#989fa9]">N — нова подія · пошук по опису, позивних і засобах</span>
                                 </div>
-                                <button onClick={() => setIsFormOpen(true)} className="bg-[#2b67ab] hover:bg-[#3477c2] border border-[#4c8ed9] text-white px-3.5 py-1.5 rounded-sm font-semibold text-xs flex items-center gap-1.5 transition-colors">
-                                    <Icon name="plus" className="w-4 h-4" /> Додати подію
+                                <button onClick={() => setIsFormOpen(true)} className="h-[30px] bg-[#2b67ab] hover:bg-[#3477c2] border border-[#4c8ed9] text-white px-3 rounded-sm font-semibold text-xs flex items-center gap-1.5 transition-colors">
+                                    <Icon name="plus" className="w-3.5 h-3.5" /> Додати подію
                                 </button>
                             </div>
 
-                            <div className="bg-[#17181b] border border-[#2e3138] rounded-sm p-3.5 mb-3 space-y-3">
-                                <div className="flex flex-wrap items-end gap-2.5">
-                                    <label className="flex flex-col gap-1 min-w-[180px] flex-1">
-                                        <span className="text-[11px] text-[#b8bec8] font-semibold uppercase">Пошук</span>
-                                        <div className="relative">
-                                            <Icon name="search" className="w-3.5 h-3.5 text-[#989fa9] absolute left-2.5 top-2.5 pointer-events-none" />
-                                            <input ref={searchInputRef} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Опис, позивний, зброя..." className="w-full bg-[#101113] border border-[#2e3138] rounded-sm pl-8 pr-2 py-1.5 text-xs text-[#f3f4f6] placeholder-[#989fa9] focus:outline-none focus:border-[#4c8ed9]" />
-                                        </div>
-                                    </label>
-                                    <label className="flex flex-col gap-1">
-                                        <span className="text-[11px] text-[#b8bec8] font-semibold uppercase">Період з</span>
-                                        <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} className="bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
-                                    </label>
-                                    <label className="flex flex-col gap-1">
-                                        <span className="text-[11px] text-[#b8bec8] font-semibold uppercase">По</span>
-                                        <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} className="bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1.5 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
-                                    </label>
+                            <div className="bg-[#17181b] border border-[#2e3138] rounded-sm p-2 mb-2 space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <div className="relative min-w-[160px] flex-1">
+                                        <Icon name="search" className="w-3.5 h-3.5 text-[#989fa9] absolute left-2.5 top-2 pointer-events-none" />
+                                        <input ref={searchInputRef} aria-label="Пошук подій" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Пошук: опис, позивний, зброя…" className="w-full h-[30px] bg-[#101113] border border-[#2e3138] rounded-sm pl-8 pr-2 text-xs text-[#f3f4f6] placeholder-[#989fa9] focus:outline-none focus:border-[#4c8ed9]" />
+                                    </div>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                        <span className="text-[11px] font-mono text-[#9aa6b8]">Від:</span>
+                                        <input aria-label="Період з" type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} className="h-[30px] bg-[#101113] border border-[#2e3138] rounded-sm px-2 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
+                                        <span className="text-[11px] font-mono text-[#9aa6b8]">До:</span>
+                                        <input aria-label="Період по" type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} className="h-[30px] bg-[#101113] border border-[#2e3138] rounded-sm px-2 text-xs text-[#f3f4f6] tabular-nums focus:outline-none focus:border-[#4c8ed9]" />
+                                    </div>
                                     <DatePresets dateFrom={dateFrom} dateTo={dateTo} setDateFrom={setDateFrom} setDateTo={setDateTo} />
                                 </div>
-                                <div className="flex flex-wrap gap-3">
-                                    <label className="flex flex-col gap-1">
-                                        <span className="text-[11px] text-[#b8bec8] font-semibold uppercase">Тип події</span>
-                                        <select value={filterType} onChange={e=>setFilterType(e.target.value)} className="bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#2e3138]">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <select aria-label="Тип події" title="Тип події" value={filterType} onChange={e=>setFilterType(e.target.value)} className="h-[28px] bg-[#101113] border border-[#2e3138] rounded-sm px-2 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
                                             <option value="all">Усі типи</option>
                                             <option value={EVENT_TYPES.ASSAULT}>{EVENT_TYPES.ASSAULT}</option>
                                             <option value={EVENT_TYPES.UDP}>{EVENT_TYPES.UDP}</option>
                                             <option value={EVENT_TYPES.OTHER}>{EVENT_TYPES.OTHER}</option>
                                         </select>
-                                    </label>
-                                    <label className="flex flex-col gap-1">
-                                        <span className="text-[11px] text-[#b8bec8] font-semibold uppercase">Статус</span>
-                                        <select value={filterStatus} onChange={e=>setFilterStatus(e.target.value)} className="bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
+                                        <select aria-label="Статус події" title="Статус події" value={filterStatus} onChange={e=>setFilterStatus(e.target.value)} className="h-[28px] bg-[#101113] border border-[#2e3138] rounded-sm px-2 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
                                             <option value="all">Усі події</option>
                                             <option value="real">Реальні</option>
                                             <option value="test">Тестові</option>
                                         </select>
-                                    </label>
-                                    <label className="flex flex-col gap-1">
-                                        <span className="text-[11px] text-[#b8bec8] font-semibold uppercase">Вогневий контакт</span>
-                                        <select value={filterFireContact} onChange={e=>setFilterFireContact(e.target.value)} className="bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
-                                            <option value="all">Будь-що</option>
-                                            <option value="yes">Так</option>
-                                            <option value="no">Ні</option>
+                                        <select aria-label="Вогневий контакт" title="Вогневий контакт" value={filterFireContact} onChange={e=>setFilterFireContact(e.target.value)} className="h-[28px] bg-[#101113] border border-[#2e3138] rounded-sm px-2 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
+                                            <option value="all">Контакт: усі</option>
+                                            <option value="yes">Контакт: так</option>
+                                            <option value="no">Контакт: ні</option>
                                         </select>
-                                    </label>
-                                    <label className="flex flex-col gap-1">
-                                        <span className="text-[11px] text-[#b8bec8] font-semibold uppercase">Засіб ураження</span>
-                                        <select value={weaponFilter} onChange={e=>setWeaponFilter(e.target.value)} className="bg-[#101113] border border-[#2e3138] rounded-sm px-2 py-1.5 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
+                                        <select aria-label="Засіб ураження" title="Засіб ураження" value={weaponFilter} onChange={e=>setWeaponFilter(e.target.value)} className="h-[28px] max-w-[160px] bg-[#101113] border border-[#2e3138] rounded-sm px-2 text-xs text-[#f3f4f6] focus:outline-none focus:border-[#4c8ed9]">
                                             <option value="all">Усі засоби</option>
                                             {settings.weapons.map(w => <option key={w} value={w}>{w}</option>)}
                                         </select>
-                                    </label>
-                                    <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#cbd5e1] self-end pb-1.5">
-                                        <input type="checkbox" checked={onlyWithLosses} onChange={e=>setOnlyWithLosses(e.target.checked)} className="w-4 h-4 rounded-sm bg-[#101113] border-[#2e3138] accent-[#4c8ed9]" />
-                                        Лише з втратами
-                                    </label>
-                                    <button type="button" onClick={resetFilters} className="self-end px-3 py-1.5 rounded-sm text-xs font-semibold bg-[#222429] border border-[#2e3138] text-[#cbd5e1] hover:border-[#3c404a] hover:text-white flex items-center gap-1.5 transition-colors">
-                                        <Icon name="rotate-ccw" className="w-3.5 h-3.5" /> Скинути фільтри
-                                    </button>
-                                </div>
-                                <div className="text-xs text-[#b8bec8] flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-1 border-t border-[#2e3138] pt-2.5 tabular-nums font-mono">
-                                    <span>Знайдено: <strong className="text-[#f3f4f6]">{filteredEvents.length}</strong></span>
-                                    <span>ШД: <strong className="text-[#f3f4f6]">{assaultsCount}</strong></span>
-                                    {unclosedAssaultsCount > 0 && (
-                                        <span className="text-[#f3a3a0] font-semibold flex items-center gap-1.5 bg-[#d9534f]/15 border border-[#d9534f]/50 px-2 py-0.5 rounded-sm">
-                                            <span className="inline-flex h-2 w-2 bg-[#d9534f] shrink-0" aria-hidden="true" />
-                                            Незакритих ШД: {unclosedAssaultsCount}
-                                        </span>
-                                    )}
-                                    <span>УПД: <strong className="text-[#f3f4f6]">{udpsCount}</strong></span>
-                                    <span className="text-[#f3a3a0]">200: {feedTotals.e200}</span>
-                                    <span className="text-[#e5989b]">200*: {feedTotals.e200u}</span>
-                                    <span className="text-[#b8bec8]">Вияв: {feedTotals.e200d}</span>
-                                    <span className="text-[#d99b26]">300: {feedTotals.e300}</span>
-                                    <span className="text-[#3da372]">Полон: {feedTotals.epow}</span>
+                                        <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-[#cbd5e1] whitespace-nowrap px-1">
+                                            <input type="checkbox" checked={onlyWithLosses} onChange={e=>setOnlyWithLosses(e.target.checked)} className="w-3.5 h-3.5 rounded-sm bg-[#101113] border-[#2e3138] accent-[#4c8ed9]" />
+                                            Лише з втратами
+                                        </label>
+                                        <button type="button" onClick={resetFilters} className="h-[28px] px-2.5 rounded-sm text-[11px] font-semibold bg-[#222429] border border-[#2e3138] text-[#cbd5e1] hover:border-[#3c404a] hover:text-white flex items-center gap-1 transition-colors">
+                                            <Icon name="rotate-ccw" className="w-3 h-3" /> Скинути
+                                        </button>
+                                    </div>
+                                    <div className="text-[11px] text-[#b8bec8] flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums font-mono">
+                                        <span>Знайдено: <strong className="text-[#f3f4f6]">{filteredEvents.length}</strong></span>
+                                        <span>ШД: <strong className="text-[#f3f4f6]">{assaultsCount}</strong></span>
+                                        {unclosedAssaultsCount > 0 && (
+                                            <span className="text-[#f3a3a0] font-semibold flex items-center gap-1 bg-[#d9534f]/15 border border-[#d9534f]/50 px-1.5 py-0.5 rounded-sm">
+                                                <span className="inline-flex h-1.5 w-1.5 bg-[#d9534f] shrink-0" aria-hidden="true" />
+                                                Незакритих ШД: {unclosedAssaultsCount}
+                                            </span>
+                                        )}
+                                        <span>УПД: <strong className="text-[#f3f4f6]">{udpsCount}</strong></span>
+                                        <span className="text-[#f3a3a0]">200: {feedTotals.e200}</span>
+                                        <span className="text-[#e5989b]">200*: {feedTotals.e200u}</span>
+                                        <span className="text-[#b8bec8]">Вияв: {feedTotals.e200d}</span>
+                                        <span className="text-[#d99b26]">300: {feedTotals.e300}</span>
+                                        <span className="text-[#3da372]">Полон: {feedTotals.epow}</span>
+                                    </div>
                                 </div>
                             </div>
                             
@@ -1596,7 +1568,7 @@ const EventsApp = (function() {
                                     )}
                                 </div>
                             ) : (
-                                <div className="flex flex-col gap-2">
+                                <div className="flex flex-col gap-1.5">
                                     {visibleEvents.map(ev => (
                                         <EventRow 
                                             key={ev.id} 
