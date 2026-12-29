@@ -63,6 +63,7 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
     const [isAutoSnapshot, setIsAutoSnapshot] = useState(false);
     const backupLock = useRef(false);
     const backupDialogRef = useRef(null);
+    const headerRef = useRef(null);
     const legacyBackup = !isAutoSnapshot && backupSource?.format === 'military-suite-unified';
     const incomingPbdCount = ['tasks', 'positions'].reduce((count, tab) => count + (backupPreview?.localforage?.document_journal_v1?.[tab] || []).filter(row => typeof row.reportedInPbd === 'boolean').length, 0);
 
@@ -221,11 +222,23 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
     useEffect(() => {
         const tacContainer = document.getElementById('app-tactical-container');
         if (!tacContainer) return;
+        const syncTop = () => {
+            const h = headerRef.current ? Math.round(headerRef.current.getBoundingClientRect().height) : 48;
+            tacContainer.style.top = `${h}px`;
+        };
         if (activeApp === 'tactical' && !backupMode && !dictionariesOpen && !integrityOpen && !searchOpen && !changelogOpen && !trashOpen && !restoreStarted && !tabConflict) {
+            syncTop();
             tacContainer.style.display = 'block';
             if (window.TacticalModule && window.TacticalModule.init) {
                 window.TacticalModule.init();
             }
+            const ro = typeof ResizeObserver === 'function' && headerRef.current ? new ResizeObserver(syncTop) : null;
+            if (ro && headerRef.current) ro.observe(headerRef.current);
+            window.addEventListener('resize', syncTop);
+            return () => {
+                ro?.disconnect();
+                window.removeEventListener('resize', syncTop);
+            };
         } else {
             tacContainer.style.display = 'none';
         }
@@ -297,7 +310,7 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
         ovt:       { active: 'bg-[#2b1c12] text-[#fff7ed] border-[#f97316]/65 [&_svg]:text-[#fb923c]', idle: '[&_svg]:text-[#fb923c]/80' },
         positions: { active: 'bg-[#201932] text-[#f5f3ff] border-[#8b5cf6]/65 [&_svg]:text-[#a78bfa]', idle: '[&_svg]:text-[#a78bfa]/80' },
     };
-    const navTabClass = (key, isActive) => `px-2.5 py-1 text-xs rounded-sm transition-colors flex items-center gap-1.5 border whitespace-nowrap ${isActive
+    const navTabClass = (key, isActive) => `px-2 py-1 text-xs rounded-sm transition-colors flex items-center gap-1.5 border whitespace-nowrap ${isActive
         ? `${MODULE_ACCENTS[key].active} font-semibold`
         : `text-[#c2c7d0] hover:text-[#ffffff] hover:bg-[#222429] border-transparent font-medium ${MODULE_ACCENTS[key].idle}`}`;
     const utilBtnClass = (primary = false) => `${primary
@@ -306,17 +319,17 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
 
     return (
         <div className="flex flex-col h-full w-full relative bg-[#101113] text-[#f3f4f6]">
-            <header className="shrink-0 min-h-[3.5rem] bg-[#17181b] border-b border-[#2e3138] flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 z-10 print:hidden select-none">
-                <div className="flex items-center gap-2 md:gap-2.5 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 shrink-0 pr-1">
-                        <div className="w-7 h-7 rounded-sm bg-[#222429] border border-[#2e3138] flex items-center justify-center text-[#4c8ed9]">
+            <header ref={headerRef} className="shrink-0 min-h-[3rem] bg-[#181c22] border-b border-[#2b3340] flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 px-3 py-1.5 z-[60] print:hidden select-none">
+                <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="w-7 h-7 rounded-sm bg-[#20262f] border border-[#384252] flex items-center justify-center text-[#4c8ed9]">
                             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
                             </svg>
                         </div>
-                        <div className="hidden xl:flex items-baseline gap-1.5">
-                            <span className="font-bold text-[#f3f4f6] tracking-wide text-sm">MILITARY SUITE</span>
-                            <span className="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded-sm bg-[#222429] text-[#b8bec8] font-semibold border border-[#2e3138]" title="ОЧ / S-3 — Оперативна частина">S3 · ОЧ</span>
+                        <div className="hidden 2xl:flex items-baseline gap-1.5">
+                            <span className="font-bold text-[#e6edf5] tracking-wide text-sm">MILITARY SUITE</span>
+                            <span className="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded-sm bg-[#20262f] text-[#cbd5e1] font-semibold border border-[#2b3340]" title="ОЧ / S-3 — Оперативна частина">S3 · ОЧ</span>
                         </div>
                         <button
                             type="button"
@@ -324,13 +337,13 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
                             title={`Історія оновлень MILITARY SUITE (v${SUITE_VERSION})`}
                             disabled={restoreStarted}
                             onClick={() => setChangelogOpen(true)}
-                            className="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded-sm bg-[#101113] hover:bg-[#222429] text-[#989fa9] hover:text-[#e6edf3] border border-[#2e3138] hover:border-[#4c8ed9] font-medium transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                            className="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded-sm bg-[#111418] hover:bg-[#20262f] text-[#cbd5e1] hover:text-white border border-[#2b3340] hover:border-[#4c8ed9] font-semibold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                         >
                             v{SUITE_VERSION}
                         </button>
                     </div>
 
-                    <nav aria-label="Головна навігація" className="flex flex-wrap items-center bg-[#101113] rounded-sm border border-[#2e3138] p-0.5 gap-0.5 min-w-0">
+                    <nav aria-label="Головна навігація" className="flex flex-nowrap items-center bg-[#111418] rounded-sm border border-[#2b3340] p-0.5 gap-0.5 overflow-x-auto min-w-0">
                         <button
                             aria-label="Втрати Противника"
                             title="Втрати противника (журнал подій та боєзіткнень)"
@@ -418,10 +431,10 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
                         onClick={() => setIntegrityOpen(true)}
                         className={utilBtnClass(false)}
                     >
-                        <svg className="w-3.5 h-3.5 text-[#b8bec8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg className="w-3.5 h-3.5 text-[#cbd5e1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" />
                         </svg>
-                        <span className="hidden sm:inline">Перевірка даних</span>
+                        <span className="hidden 2xl:inline">Перевірка даних</span>
                     </button>
 
                     <button
@@ -431,11 +444,10 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
                         onClick={() => setDictionariesOpen(true)}
                         className={utilBtnClass(false)}
                     >
-                        <svg className="w-3.5 h-3.5 text-[#b8bec8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg className="w-3.5 h-3.5 text-[#cbd5e1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                         </svg>
-                        <span className="hidden lg:inline">Спільні довідники</span>
-                        <span className="hidden sm:inline lg:hidden">Довідники</span>
+                        <span className="hidden 2xl:inline">Спільні довідники</span>
                     </button>
 
                     <button
@@ -449,8 +461,8 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
                         <svg className="w-3.5 h-3.5 text-[#4c8ed9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
                         </svg>
-                        <span className="hidden xl:inline">Пошук</span>
-                        <kbd className="hidden 2xl:inline text-[11px] font-mono tabular-nums bg-[#101113] border border-[#2e3138] rounded-sm px-1 text-[#b8bec8]">Ctrl K</kbd>
+                        <span className="hidden 2xl:inline">Пошук</span>
+                        <kbd className="hidden 2xl:inline text-[11px] font-mono tabular-nums bg-[#101113] border border-[#2e3138] rounded-sm px-1 text-[#cbd5e1]">Ctrl K</kbd>
                     </button>
 
                     <button
@@ -499,8 +511,8 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
                                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                                 </svg>
-                                <span className="hidden lg:inline">Створити Єдиний Бекап</span>
-                                <span className="hidden sm:inline lg:hidden">Бекап</span>
+                                <span className="hidden 2xl:inline">Створити Єдиний Бекап</span>
+                                <span className="hidden sm:inline 2xl:hidden">Бекап</span>
                                 <span className={`hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-sm text-[11px] font-mono font-bold tabular-nums leading-none border ${badgeCls}`}>
                                     {badgeLabel}
                                 </span>
@@ -517,8 +529,8 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
                         <svg className="w-3.5 h-3.5 text-[#b8bec8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
                         </svg>
-                        <span className="hidden lg:inline">Відновити бекап</span>
-                        <span className="hidden sm:inline lg:hidden">Відновити</span>
+                        <span className="hidden 2xl:inline">Відновити бекап</span>
+                        <span className="hidden sm:inline 2xl:hidden">Відновити</span>
                     </button>
                 </div>
             </header>
