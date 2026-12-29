@@ -612,12 +612,16 @@ const DocumentJournalApp = ({ onBackup, activeTab }) => {
                     #document-journal .dj-position-categories .dj-stat .dj-stat-number{font-size:14px}
                     #document-journal .dj-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:5px 8px;border:1px solid #3a3e47;border-radius:2px;background:#1a1c20;margin:0 0 5px}
                     #document-journal .dj-filter-main,#document-journal .dj-filter-extra{display:contents}
-                    #document-journal .dj-filter-main>label{flex:0 0 auto}#document-journal .dj-filter-main>label:first-child{flex:1 1 120px;max-width:175px;min-width:105px}
+                    #document-journal .dj-filter-main>label{flex:0 0 auto}#document-journal .dj-filter-main>label:first-child{flex:1 1 135px;max-width:175px;min-width:125px}
                     #document-journal .dj-toolbar-actions{display:flex;gap:5px;margin-left:auto;align-items:center;flex-wrap:wrap}
                     #document-journal .dj-filter-main label>span,#document-journal .dj-filter-main>div>span{display:none}
                     #document-journal .dj-filter-main>div input[type=date]{width:108px;font-variant-numeric:tabular-nums}
                     #document-journal .dj-input{min-height:30px;padding:3px 7px;border:1px solid #2e3138;background:#101113;color:#f3f4f6;border-radius:2px;font-size:11.5px;outline:none}
-                    #document-journal .dj-input:focus{border-color:#4c8ed9}#document-journal input[type=checkbox]{accent-color:#4c8ed9;width:14px;height:14px;flex-shrink:0}
+                    #document-journal .dj-input:focus{border-color:#4c8ed9}
+                    #document-journal input[type=checkbox]{appearance:none;-webkit-appearance:none;width:14px;height:14px;flex-shrink:0;border:1px solid #4b5563;border-radius:2px;background:#101113;cursor:pointer;display:inline-grid;place-content:center;color-scheme:dark;transition:background-color .12s,border-color .12s}
+                    #document-journal input[type=checkbox]:hover{border-color:#6b7280}
+                    #document-journal input[type=checkbox]:checked{background:#2b67ab;border-color:#4c8ed9}
+                    #document-journal input[type=checkbox]:checked::after{content:"";width:8px;height:5px;border-left:1.8px solid #fff;border-bottom:1.8px solid #fff;transform:rotate(-45deg) translate(0.5px,-0.5px)}
                     #document-journal .dj-table-wrap{overflow:auto;max-height:calc(100vh - 155px);background:#17181b;border:1px solid #3c404a;border-radius:2px;margin-top:4px}
                     #document-journal .dj-table{width:100%;font-size:13px;text-align:left;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;color:#f3f4f6}
                     #document-journal .dj-table th{position:sticky;top:0;background:#222429;z-index:2;padding:8px 10px;color:#f3f4f6;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;border-bottom:2px solid #424652}
@@ -683,7 +687,7 @@ const DocumentJournalApp = ({ onBackup, activeTab }) => {
         </div>}
         <div className="dj-toolbar">
             <div className="dj-filter-main">
-                <label className="text-xs text-[#b8bec8]"><span>Пошук у документах</span><input aria-label="Пошук у документах" className={control} value={options.search} onChange={event => changeFilter({ search: event.target.value })} placeholder="Назва, номер донесення, примітка…" /></label>
+                <label className="text-xs text-[#b8bec8]"><span>Пошук у документах</span><input aria-label="Пошук у документах" className={`${control} w-full`} value={options.search} onChange={event => changeFilter({ search: event.target.value })} placeholder="Назва, №, примітка…" /></label>
                 <div className="text-xs text-[#b8bec8] shrink-0"><span>Період</span><div className="flex items-center gap-1"><span className="!inline text-[11px] font-mono text-[#9aa6b8]">Від:</span><input aria-label="Дата від" type="date" className={control} value={options.from} onChange={event => changeFilter({ from: event.target.value })} /><span className="!inline text-[11px] font-mono text-[#9aa6b8]">До:</span><input aria-label="Дата до" type="date" className={control} value={options.to} onChange={event => changeFilter({ to: event.target.value })} /></div></div>
                 <div className="flex gap-1 items-center shrink-0">
                     {[['За добу', 0], ['3 дні', 2], ['7 днів', 6]].map(([lbl, days]) => <button key={lbl} aria-label={lbl} onClick={() => changeFilter(window.SuiteDates.recent(days))} className="h-[30px] px-2 rounded-sm bg-[#222429] hover:bg-[#282b31] border border-[#2e3138] text-[#cbd5e1] text-[11px] uppercase font-semibold transition-colors whitespace-nowrap">{lbl}</button>)}

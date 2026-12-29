@@ -1,23 +1,23 @@
 {
   "skills": {
     "code-review-and-quality": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "d194f30f7805e809def17a0160bf0728a38dcf4e72aaca42a03b9c0bcebe0296",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "ccb3124b9ab127198bc486f9eee698633dd5edd3e0e02237f64c69e1766c173b",
       "skillPath": "skills/code-review-and-quality/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
     "impeccable": {
-      "commit": "476a2f7f355f3787f9239d553344305d546c070d",
-      "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a",
+      "commit": "814eac1833422d0d17069e36d81cffcf32acd73e",
+      "computedHash": "d62a3e1c2444b2a21e23bb47384fe38b615616cecafe6026aea2fb78f0b8ed1a",
       "installMode": "copy",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "source": "pbakaus/impeccable",
       "sourceType": "github"
     },
     "security-and-hardening": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "208e6266166f4a97792a391487f8df528c6a02ad70a0a86ada699836b2a70730",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "c63bd277409dea8d7fc37112a5f0b7dd8883441966a95c1a1888ab10fc1c46b7",
       "skillPath": "skills/security-and-hardening/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"

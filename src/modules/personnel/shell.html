@@ -27,12 +27,12 @@
     <!-- Обгортка основного додатку -->
     <div id="app-wrapper" class="h-full flex flex-col bg-[#101113] text-[#f3f4f6]">
         
-        <div id="toast" class="fixed top-16 right-4 bg-[#222429] text-[#f3f4f6] border border-[#4c8ed9] px-4 py-3 rounded-sm hidden z-[220] transition-opacity items-center space-x-2">
-            <i data-lucide="check" class="w-4 h-4 text-[#4c8ed9]"></i><span id="toast-msg" class="font-medium text-sm"></span>
+        <div id="toast" style="top: 100px; right: 16px;" class="fixed bg-[#222429] text-[#f3f4f6] border border-[#4c8ed9] px-3.5 py-2 rounded-sm hidden z-[220] transition-opacity items-center space-x-2">
+            <i data-lucide="check" class="w-4 h-4 text-[#4c8ed9]"></i><span id="toast-msg" class="font-medium text-xs"></span>
         </div>
 
-        <button id="floating-undo-btn" onclick="handleUndo()" class="fixed bottom-3 right-3 bg-[#222429] hover:bg-[#2e3138] text-[#f3f4f6] px-4 py-2.5 rounded-sm z-[190] hidden items-center space-x-2 transition-colors border border-[#3c404a] cursor-pointer text-sm">
-            <i data-lucide="undo-2" class="w-4 h-4 text-[#4c8ed9]"></i><span class="font-semibold">Скасувати дію</span>
+        <button id="floating-undo-btn" onclick="handleUndo()" class="fixed bottom-3 right-3 bg-[#222429] hover:bg-[#2e3138] text-[#f3f4f6] px-3 py-1.5 rounded-sm z-[190] hidden items-center space-x-1.5 transition-colors border border-[#3c404a] cursor-pointer text-xs">
+            <i data-lucide="undo-2" class="w-3.5 h-3.5 text-[#4c8ed9]"></i><span class="font-semibold">Скасувати дію</span>
         </button>
 
         <div id="modal-confirm" class="fixed inset-0 bg-black/75 modal-overlay p-4 z-[210] overscroll-contain">

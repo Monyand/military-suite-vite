@@ -358,7 +358,7 @@ const RootApp = ({ EventsApp, MedicalApp, DocumentJournalApp }) => {
                         </button>
 
                         <button
-                            aria-label="Медична Евакуація"
+                            aria-label="Наші втрати о/с"
                             title="Наші втрати о/с (медична евакуація)"
                             disabled={restoreStarted}
                             onClick={() => switchApp('med')}
