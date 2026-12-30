@@ -6,6 +6,7 @@ export const MEDICAL_SERIES = [
     { key: 'Бойове', label: 'Бойові травми', color: '#fb923c' },
     { key: 'Небойове', label: 'Небойові травми', color: '#facc15' },
     { key: 'ЗБВ', label: 'ЗБВ', color: '#60a5fa' },
+    { key: 'Полонений', label: 'Полонені', color: '#2dd4bf' },
     { key: 'СЗЧ', label: 'СЗЧ', color: '#c084fc' },
     { key: 'Дезертирство', label: 'Дезертирство', color: '#f472b6' },
 ];

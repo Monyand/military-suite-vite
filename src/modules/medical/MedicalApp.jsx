@@ -53,7 +53,7 @@ const MedicalApp = (function() {
 
         const LOSS_TYPES = [
             "Поранення (300)", "Небойове травмування (300)", 
-            "Загибель (200)", "Небойова смерть (200)", "200 (від ран)", "Зниклий безвісти (ЗБВ)", "СЗЧ", "Повернення з СЗЧ", "Дезертирство"
+            "Загибель (200)", "Небойова смерть (200)", "200 (від ран)", "Зниклий безвісти (ЗБВ)", "Полонений", "СЗЧ", "Повернення з СЗЧ", "Дезертирство"
         ];
         
         const isAny300 = (type) => type && type.includes("(300)");
@@ -81,6 +81,7 @@ const MedicalApp = (function() {
             if (effType === 'Бойове травмування (300)') return !!dynFilters.showCombatTr;
             if (effType === 'Небойове травмування (300)') return !!dynFilters.showNonCombatTr;
             if (effType === 'Зниклий безвісти (ЗБВ)') return !!dynFilters.showMIA;
+            if (effType === 'Полонений') return dynFilters.showPOW !== false;
             if (effType === 'СЗЧ' || effType === 'Повернення з СЗЧ' || effType === 'Дезертирство') return !!dynFilters.showAWOL;
             if (isAny200(effType)) return !!dynFilters.show200;
             if (isAny300(effType)) return !!dynFilters.showWound;
@@ -359,6 +360,7 @@ const MedicalApp = (function() {
             if (lossType === "Небойова смерть (200)") return "bg-[#222429] text-[#b8bec8] border-[#3c404a]";
             if (lossType === "200 (від ран)") return "bg-[#222429] text-[#f3f4f6] border-[#3c404a]";
             if (lossType === "Зниклий безвісти (ЗБВ)") return "bg-[#4c8ed9]/15 text-[#6fa8e6] border-[#4c8ed9]/50";
+            if (lossType === "Полонений") return "bg-[#14b8a6]/15 text-[#5eead4] border-[#14b8a6]/50";
             if (lossType === "Повернення з СЗЧ" || (isAwol(lossType) && awolStatus === "Повернувся")) return "bg-[#3da372]/15 text-[#3da372] border-[#3da372]/50";
             if (lossType === "СЗЧ") return "bg-[#8f5fb8]/15 text-[#c084fc] border-[#8f5fb8]/50";
             if (lossType === "Дезертирство") return "bg-[#8f5fb8]/20 text-[#d8b4fe] border-[#8f5fb8]/60";
@@ -371,7 +373,7 @@ const MedicalApp = (function() {
         const getLogRowStyle = (action, details) => {
             const aLow = action.toLowerCase(), dLow = details.toLowerCase();
             if (aLow.includes("евак") || dLow.includes("евак")) return "bg-[#4c8ed9]/10 border-[#4c8ed9]/30 text-[#f3f4f6] hover:bg-[#4c8ed9]/15";
-            if (dLow.includes("200") || dLow.includes("збв") || dLow.includes("сзч") || dLow.includes("дезерт") || dLow.includes("загиб") || dLow.includes("смерть") || aLow.includes("видалення")) return "bg-[#d9534f]/10 border-[#d9534f]/30 text-[#f3a3a0] hover:bg-[#d9534f]/15";
+            if (dLow.includes("200") || dLow.includes("збв") || dLow.includes("полон") || dLow.includes("сзч") || dLow.includes("дезерт") || dLow.includes("загиб") || dLow.includes("смерть") || aLow.includes("видалення")) return "bg-[#d9534f]/10 border-[#d9534f]/30 text-[#f3a3a0] hover:bg-[#d9534f]/15";
             if (dLow.includes("300") || dLow.includes("травм") || dLow.includes("поран") || dLow.includes("важк") || dLow.includes("критич")) return "bg-[#d99b26]/10 border-[#d99b26]/30 text-[#f3f4f6] hover:bg-[#d99b26]/15";
             return "bg-[#17181b] border-[#2e3138] text-[#b8bec8] hover:bg-[#222429]";
         };
@@ -581,7 +583,7 @@ const MedicalApp = (function() {
                 const sev = episode.severity || 'Поранення';
                 charStr = `300 (${sev})`;
             } else if (isAny200(episode.lossType)) {
-                charStr = 'Загибель (200)';
+                charStr = episode.lossType === '200 (від ран)' ? '200 (від ран)' : 'Загибель (200)';
             } else if (isAwolReturnEp(episode)) {
                 charStr = episode.lossType === 'Дезертирство' ? 'Повернення (Дезертирство)' : 'Повернення з СЗЧ';
             }
@@ -1594,7 +1596,7 @@ const MedicalApp = (function() {
 
             const [dynFilters, setDynFilters] = useState({ 
                 show200: true, show200pvr: true, showWound: true, showCombatTr: true, 
-                showNonCombatTr: true, showMIA: true, showAWOL: true, showNonCombatDead: true 
+                showNonCombatTr: true, showMIA: true, showPOW: true, showAWOL: true, showNonCombatDead: true 
             });
             const [showChartLabels, setShowChartLabels] = useState(false);
             const [showChartPercentages, setShowChartPercentages] = useState(false);
@@ -1820,6 +1822,7 @@ const MedicalApp = (function() {
                 
                 const deadCount = latestEpisodesData.filter(e => isAny200(e.lossType)).length;
                 const miaCount = latestEpisodesData.filter(e => e.lossType === 'Зниклий безвісти (ЗБВ)').length;
+                const powCount = latestEpisodesData.filter(e => e.lossType === 'Полонений').length;
                 const awolCount = latestEpisodesData.filter(e => isAwol(e.lossType) && !isAwolReturnEp(e)).length;
                 const awolTotal = latestEpisodesData.filter(e => isAwol(e.lossType)).length;
                 const awolReturned = latestEpisodesData.filter(e => isAwolReturnEp(e)).length;
@@ -1828,7 +1831,7 @@ const MedicalApp = (function() {
                 const lossesSoldiersCount = latestEpisodesData.filter(e => !isAwol(e.lossType)).length;
                 const count300 = latestEpisodesData.filter(e => isAny300(e.lossType)).length;
                 
-                return { totalEpisodes, uniqueSoldiersCount, activeEvacNeed300, activeEvacNeed200_MIA, deadCount, miaCount, awolCount, awolTotal, awolReturned, lossesCount, awolFilteredCount, lossesSoldiersCount, count300 };
+                return { totalEpisodes, uniqueSoldiersCount, activeEvacNeed300, activeEvacNeed200_MIA, deadCount, miaCount, powCount, awolCount, awolTotal, awolReturned, lossesCount, awolFilteredCount, lossesSoldiersCount, count300 };
             }, [timeFilteredEpisodes, latestEpisodesData, globalLatestEpisodes]);
 
             const evacStats = useMemo(() => {
@@ -2007,10 +2010,10 @@ const MedicalApp = (function() {
                 const timeMap = {};
                 for (let i = 0; i < 24; i++) {
                     const hr = i.toString().padStart(2, '0') + ":00";
-                    timeMap[hr] = { '200': 0, '200 ПВР': 0, 'Неб. смерть': 0, 'Поранення': 0, 'Бойове': 0, 'Небойове': 0, 'ЗБВ': 0, 'СЗЧ': 0, 'Дезертирство': 0 };
+                    timeMap[hr] = { '200': 0, '200 ПВР': 0, 'Неб. смерть': 0, 'Поранення': 0, 'Бойове': 0, 'Небойове': 0, 'ЗБВ': 0, 'Полонений': 0, 'СЗЧ': 0, 'Дезертирство': 0 };
                 }
                 
-                let c200 = 0, c200nc = 0, c200pvr = 0, cWound = 0, cCombat = 0, cNonCombat = 0, cMia = 0, cAwol = 0, cDesert = 0;
+                let c200 = 0, c200nc = 0, c200pvr = 0, cWound = 0, cCombat = 0, cNonCombat = 0, cMia = 0, cPow = 0, cAwol = 0, cDesert = 0;
                 const dGroups = {};
                 const rCounts = {};
                 const uCounts = {};
@@ -2048,7 +2051,7 @@ const MedicalApp = (function() {
                     const localDate = localMedicalInput(d.date);
                     const roundedHhMm = localDate ? roundTime(localDate.slice(11, 16)) : '';
                     const day = localDate.slice(0, 10) || 'Некоректна дата';
-                    if (!dGroups[day]) dGroups[day] = { '200': 0, '200 ПВР': 0, 'Неб. смерть': 0, 'Поранення': 0, 'Бойове': 0, 'Небойове': 0, 'ЗБВ': 0, 'СЗЧ': 0, 'Дезертирство': 0 };
+                    if (!dGroups[day]) dGroups[day] = { '200': 0, '200 ПВР': 0, 'Неб. смерть': 0, 'Поранення': 0, 'Бойове': 0, 'Небойове': 0, 'ЗБВ': 0, 'Полонений': 0, 'СЗЧ': 0, 'Дезертирство': 0 };
 
                     let typeKey = '';
                     if (effType === 'Загибель (200)') { typeKey = '200'; c200++; }
@@ -2058,6 +2061,7 @@ const MedicalApp = (function() {
                     else if (effType === 'Бойове травмування (300)') { typeKey = 'Бойове'; cCombat++; }
                     else if (effType === 'Небойове травмування (300)') { typeKey = 'Небойове'; cNonCombat++; }
                     else if (effType === 'Зниклий безвісти (ЗБВ)') { typeKey = 'ЗБВ'; cMia++; }
+                    else if (effType === 'Полонений') { typeKey = 'Полонений'; cPow++; }
                     else if (effType === 'СЗЧ' || effType === 'Повернення з СЗЧ') { typeKey = 'СЗЧ'; cAwol++; }
                     else if (effType === 'Дезертирство') { typeKey = 'Дезертирство'; cDesert++; }
 
@@ -2071,17 +2075,17 @@ const MedicalApp = (function() {
                     const causeStr = d.cause || 'Не вказано';
                     if (d.cause) activeCausesSet.add(d.cause);
                     
-                    if (!uCounts[unit]) uCounts[unit] = { '200':0, '200 ПВР':0, 'Неб. смерть':0, 'Поранення':0, 'Бойове':0, 'Небойове':0, 'ЗБВ':0, 'СЗЧ':0, 'Дезертирство':0 };
+                    if (!uCounts[unit]) uCounts[unit] = { '200':0, '200 ПВР':0, 'Неб. смерть':0, 'Поранення':0, 'Бойове':0, 'Небойове':0, 'ЗБВ':0, 'Полонений':0, 'СЗЧ':0, 'Дезертирство':0 };
                     if (typeKey) uCounts[unit][typeKey]++;
 
-                    if (!rCounts[causeStr]) rCounts[causeStr] = { '200':0, '200 ПВР':0, 'Неб. смерть':0, 'Поранення':0, 'Бойове':0, 'Небойове':0, 'ЗБВ':0, 'СЗЧ':0, 'Дезертирство':0 };
+                    if (!rCounts[causeStr]) rCounts[causeStr] = { '200':0, '200 ПВР':0, 'Неб. смерть':0, 'Поранення':0, 'Бойове':0, 'Небойове':0, 'ЗБВ':0, 'Полонений':0, 'СЗЧ':0, 'Дезертирство':0 };
                     if (typeKey) rCounts[causeStr][typeKey]++;
 
                     if (isAny300(d.lossType) && d.severity) sevCounts[d.severity] = (sevCounts[d.severity] || 0) + 1;
                     
                     const loc = d.actualLoc || 'Не вказано';
                     
-                    if (!aLocCounts[loc]) aLocCounts[loc] = { '200':0, '200 ПВР':0, 'Неб. смерть':0, 'Поранення':0, 'Бойове':0, 'Небойове':0, 'ЗБВ':0, 'СЗЧ':0, 'Дезертирство':0 };
+                    if (!aLocCounts[loc]) aLocCounts[loc] = { '200':0, '200 ПВР':0, 'Неб. смерть':0, 'Поранення':0, 'Бойове':0, 'Небойове':0, 'ЗБВ':0, 'Полонений':0, 'СЗЧ':0, 'Дезертирство':0 };
                     if (typeKey) aLocCounts[loc][typeKey]++;
 
                     if (isAny300(d.lossType) && d.severity) {
@@ -2129,7 +2133,7 @@ const MedicalApp = (function() {
                         const dateStr = new Date(t).toISOString().split('T')[0];
                         // Якщо дати немає в масиві, створюємо її з нульовими показниками
                         if (!dGroups[dateStr]) {
-                            dGroups[dateStr] = { '200': 0, '200 ПВР': 0, 'Неб. смерть': 0, 'Поранення': 0, 'Бойове': 0, 'Небойове': 0, 'ЗБВ': 0, 'СЗЧ': 0, 'Дезертирство': 0 };
+                            dGroups[dateStr] = { '200': 0, '200 ПВР': 0, 'Неб. смерть': 0, 'Поранення': 0, 'Бойове': 0, 'Небойове': 0, 'ЗБВ': 0, 'Полонений': 0, 'СЗЧ': 0, 'Дезертирство': 0 };
                         }
                     }
                 }
@@ -2195,7 +2199,7 @@ const MedicalApp = (function() {
                 return {
                     totalEpisodes: anFiltered.length,
                     time: { labels: Object.keys(timeMap).sort(), timeMap },
-                    types: { c200, c200nc, c200pvr, cWound, cCombat, cNonCombat, cMia, cAwol, cDesert },
+                    types: { c200, c200nc, c200pvr, cWound, cCombat, cNonCombat, cMia, cPow, cAwol, cDesert },
                     dynamics: { dates: Object.keys(dGroups).sort(), dGroups },
                     units: { labels: sortByTotal(uCounts), data: uCounts },
                     reasons: { labels: sortedReasons, data: rCounts },
@@ -2466,7 +2470,7 @@ const MedicalApp = (function() {
                     const sectorStr = anSector === 'all' ? 'Усі сектори / позиції' : anSector;
                     const nowStr = new Date().toLocaleString('uk-UA');
 
-                    let count200 = 0, count200PVR = 0, count300 = 0, countMIA = 0, countAWOL = 0;
+                    let count200 = 0, count200PVR = 0, count300 = 0, countMIA = 0, countPOW = 0, countAWOL = 0;
                     let evac300 = 0, notEvac300 = 0;
                     let evac200 = 0, notEvac200 = 0;
                     const causeMap = {};
@@ -2477,6 +2481,7 @@ const MedicalApp = (function() {
                         const isDead = isAny200(ep.lossType);
                         const isWounded = isAny300(ep.lossType);
                         const isMia = ep.lossType === 'Зниклий безвісти (ЗБВ)';
+                        const isPow = ep.lossType === 'Полонений';
                         const isAw = isAwol(ep.lossType);
                         const isEvac = ep.evacStatus === 'Евакуйований';
                         const isNotEvac = ep.evacStatus === 'Не евакуйований';
@@ -2494,6 +2499,8 @@ const MedicalApp = (function() {
                             else if (isNotEvac) notEvac300++;
                         } else if (isMia) {
                             countMIA++;
+                        } else if (isPow) {
+                            countPOW++;
                         } else if (isAw) {
                             countAWOL++;
                         }
@@ -2551,8 +2558,9 @@ const MedicalApp = (function() {
                         const isDead = isAny200(ep.lossType);
                         const isWounded = isAny300(ep.lossType);
                         const isMia = ep.lossType === 'Зниклий безвісти (ЗБВ)';
+                        const isPow = ep.lossType === 'Полонений';
                         const isAw = isAwol(ep.lossType);
-                        const isNotEvac = ep.evacStatus === 'Не евакуйований';
+                        const isNotEvac = !isPow && ep.evacStatus === 'Не евакуйований';
                         const isEv = ep.evacStatus === 'Евакуйований' || ep.awolStatus === 'Повернувся';
                         const statusText = isAw ? (ep.awolStatus || 'В розшуку') : (ep.evacStatus || 'Не евакуйований');
 
@@ -2568,7 +2576,9 @@ const MedicalApp = (function() {
                         }
 
                         let statusBadge = escapeHtml(statusText);
-                        if (isNotEvac) {
+                        if (isPow) {
+                            statusBadge = '<span style="background:#ccfbf1; color:#115e59; padding:2px 6px; border-radius:4px; font-weight:700; border:1px solid #5eead4; display:inline-block; font-size:7.5pt;">Полонений</span>';
+                        } else if (isNotEvac) {
                             statusBadge = '<span style="background:#fee2e2; color:#991b1b; padding:2px 6px; border-radius:4px; font-weight:800; border:1px solid #f87171; display:inline-block; font-size:7.5pt;">🚨 Не евакуйований</span>';
                         } else if (isEv) {
                             statusBadge = '<span style="background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px; font-weight:700; border:1px solid #86efac; display:inline-block; font-size:7.5pt;">✓ Евакуйований</span>';
@@ -2583,7 +2593,7 @@ const MedicalApp = (function() {
                         const sevClean = escapeHtml(ep.severity || '');
 
                         return `
-                            <tr ${rowBg} class="reg-row" data-evac="${evacVal}" data-dead="${isDead ? '1':'0'}" data-wound="${isWounded ? '1':'0'}" data-sev="${sevClean}" data-mia="${isMia ? '1':'0'}" data-awol="${isAw ? '1':'0'}" data-cause="${causeClean}" data-unit="${unitClean}">
+                            <tr ${rowBg} class="reg-row" data-evac="${evacVal}" data-dead="${isDead ? '1':'0'}" data-wound="${isWounded ? '1':'0'}" data-sev="${sevClean}" data-mia="${isMia ? '1':'0'}" data-pow="${isPow ? '1':'0'}" data-awol="${isAw ? '1':'0'}" data-cause="${causeClean}" data-unit="${unitClean}">
                                 <td class="row-num" style="text-align:center; font-family:'JetBrains Mono',monospace; font-size:8pt;">${idx + 1}</td>
                                 <td style="font-family:'JetBrains Mono',monospace; font-size:8pt; white-space:nowrap;">${escapeHtml(localMedicalInput(ep.date).replace('T', ' ') || 'Некоректна дата')}</td>
                                 <td style="font-size:8pt;">${escapeHtml(s.rank || '—')}</td>
@@ -2725,7 +2735,7 @@ const MedicalApp = (function() {
         
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 8px;
             margin-bottom: 14px;
         }
@@ -2834,6 +2844,7 @@ const MedicalApp = (function() {
                     <button class="filter-chip" id="btn-type-300" onclick="setType('300')">🩸 Тільки 300</button>
                     <button class="filter-chip" id="btn-type-heavy" onclick="setType('300_heavy')">🟣 Важкі/Крит. 300</button>
                     <button class="filter-chip" id="btn-type-mia" onclick="setType('mia')">❓ ЗБВ</button>
+                    <button class="filter-chip" id="btn-type-pow" onclick="setType('pow')">Полонені</button>
                 </div>
             </div>
 
@@ -2898,6 +2909,11 @@ const MedicalApp = (function() {
                     <div class="label">Зниклі безвісти (ЗБВ)</div>
                     <div class="value" id="card-val-mia" style="color: #2563eb;">${countMIA}</div>
                     <div class="sub">Місцезнаходження невідоме</div>
+                </div>
+                <div class="summary-card">
+                    <div class="label">Полонені</div>
+                    <div class="value" id="card-val-pow" style="color: #0f766e;">${countPOW}</div>
+                    <div class="sub">Перебувають у полоні</div>
                 </div>
                 <div class="summary-card">
                     <div class="label" style="color: #16a34a;">Евакуйовано (з актуальних)</div>
@@ -3078,7 +3094,7 @@ const MedicalApp = (function() {
                         var doc = win.document;
                         var rows = doc.querySelectorAll('.reg-row');
                         var visibleCount = 0;
-                        var c200 = 0, c300 = 0, cMia = 0;
+                        var c200 = 0, c300 = 0, cMia = 0, cPow = 0;
                         var notEvac300 = 0, notEvac200 = 0;
                         var crit = 0, heavy = 0, med = 0, light = 0;
                         var causeCounts = {};
@@ -3090,13 +3106,14 @@ const MedicalApp = (function() {
                             var isDead = r.getAttribute('data-dead') === '1';
                             var isWound = r.getAttribute('data-wound') === '1';
                             var isMia = r.getAttribute('data-mia') === '1';
+                            var isPow = r.getAttribute('data-pow') === '1';
                             var isAwol = r.getAttribute('data-awol') === '1';
                             var sev = r.getAttribute('data-sev');
                             var cause = r.getAttribute('data-cause') || '—';
                             var unit = r.getAttribute('data-unit') || '—';
 
                             var matchEvac = (win.curEvac === 'all') || (win.curEvac === 'not_evac' && ev === 'not_evac') || (win.curEvac === 'evac' && ev === 'evac');
-                            var matchType = (win.curType === 'all') || (win.curType === '200' && isDead) || (win.curType === '300' && isWound) || (win.curType === '300_heavy' && isWound && (sev === 'Критичний' || sev === 'Важкий')) || (win.curType === 'mia' && isMia);
+                            var matchType = (win.curType === 'all') || (win.curType === '200' && isDead) || (win.curType === '300' && isWound) || (win.curType === '300_heavy' && isWound && (sev === 'Критичний' || sev === 'Важкий')) || (win.curType === 'mia' && isMia) || (win.curType === 'pow' && isPow);
                             
                             if (isAwol && !win.showAwol) {
                                 matchType = false;
@@ -3120,6 +3137,8 @@ const MedicalApp = (function() {
                                     if (ev === 'not_evac') notEvac300++;
                                 } else if (isMia) {
                                     cMia++;
+                                } else if (isPow) {
+                                    cPow++;
                                 }
 
                                 if (cause && cause !== '—') causeCounts[cause] = (causeCounts[cause] || 0) + 1;
@@ -3145,6 +3164,8 @@ const MedicalApp = (function() {
                                 titleEl.innerText = 'ВІДОМІСТЬ САНІТАРНИХ ВТРАТ (300)';
                             } else if (win.curType === 'mia') {
                                 titleEl.innerText = 'ВІДОМІСТЬ ВІЙСЬКОВОСЛУЖБОВЦІВ, ЗНИКЛИХ БЕЗВІСТИ (ЗБВ)';
+                            } else if (win.curType === 'pow') {
+                                titleEl.innerText = 'ВІДОМІСТЬ ВІЙСЬКОВОСЛУЖБОВЦІВ У ПОЛОНІ';
                             } else {
                                 titleEl.innerText = 'БОЙОВЕ ДОНЕСЕННЯ / ЗВЕДЕННЯ ПРО ВТРАТИ';
                             }
@@ -3153,6 +3174,7 @@ const MedicalApp = (function() {
                         var c200El = doc.getElementById('card-val-200'); if (c200El) c200El.innerText = c200;
                         var c300El = doc.getElementById('card-val-300'); if (c300El) c300El.innerText = c300;
                         var cMiaEl = doc.getElementById('card-val-mia'); if (cMiaEl) cMiaEl.innerText = cMia;
+                        var cPowEl = doc.getElementById('card-val-pow'); if (cPowEl) cPowEl.innerText = cPow;
                         var critEl = doc.getElementById('card-crit'); if (critEl) critEl.innerText = crit;
                         var hvyEl = doc.getElementById('card-heavy'); if (hvyEl) hvyEl.innerText = heavy;
                         var medEl = doc.getElementById('card-med'); if (medEl) medEl.innerText = med;
@@ -3217,6 +3239,7 @@ const MedicalApp = (function() {
 
                 const deadEps = [];
                 const miaEps = [];
+                const powEps = [];
                 const woundedEps = [];
                 const periodWoundedEvacEps = [];
                 const periodWoundedNotEvacEps = [];
@@ -3255,6 +3278,7 @@ const MedicalApp = (function() {
                     
                     const isDead = isAny200(effType);
                     const isMia = effType === 'Зниклий безвісти (ЗБВ)';
+                    const isPow = effType === 'Полонений';
                     const isWounded = isAny300(effType);
                     
                     if (isDead) {
@@ -3262,6 +3286,8 @@ const MedicalApp = (function() {
                         deadCauses[ep.cause || "Інше"] = (deadCauses[ep.cause || "Інше"] || 0) + 1;
                     } else if (isMia) {
                         miaEps.push(ep);
+                    } else if (isPow) {
+                        powEps.push(ep);
                     } else if (isWounded) {
                         woundedEps.push(ep);
                         if (ep.inUdp) udpCount++; else broCount++;
@@ -3307,6 +3333,7 @@ const MedicalApp = (function() {
                 const globalNotEvacWoundedEps = [];
                 const globalNotEvacDeadEps = [];
                 const globalNotEvacMiaEps = [];
+                const globalPowEps = [];
 
                 allEps.forEach(ep => {
                     const epTime = parseSafeDate(ep.date);
@@ -3320,9 +3347,11 @@ const MedicalApp = (function() {
                     const isWounded = isAny300(effType);
                     const isDead = isAny200(effType);
                     const isMia = effType === 'Зниклий безвісти (ЗБВ)';
+                    const isPow = effType === 'Полонений';
 
                     let okUdp = anUdp === "all" ? true : (anUdp === "yes" ? ep.inUdp : !ep.inUdp);
                     if (okUdp) {
+                        if (isPow) globalPowEps.push(ep);
                         const epEvacMs = parseSafeDate(ep.evacTime || ep.evacDate || '');
                         let isHistoricallyEvacuated = (ep.evacStatus === 'Евакуйований');
                         if (toMs > 0 && epEvacMs > 0 && epEvacMs > toMs) {
@@ -3375,7 +3404,8 @@ const MedicalApp = (function() {
                 }
                 
                 if (!groupAnalytics) {
-                    report += `\nЗниклі безвісти – ${miaEps.length}${getCallsigns(miaEps)}\n\n`;
+                    report += `\nЗниклі безвісти – ${miaEps.length}${getCallsigns(miaEps)}\n`;
+                    report += `Полонені – ${powEps.length}${getCallsigns(powEps)}\n\n`;
                 } else {
                     report += `\n`;
                 }
@@ -3414,6 +3444,11 @@ const MedicalApp = (function() {
                 if (!groupAnalytics && globalNotEvacMiaEps.length > 0) {
                     report += `    • Зниклі безвісти (місцезнаходження не встановлено) – ${globalNotEvacMiaEps.length}${getCallsigns(globalNotEvacMiaEps)}.\n`;
                 }
+                if (globalPowEps.length > 0) {
+                    report += `    • Полонені – ${globalPowEps.length}${getCallsigns(globalPowEps)}.\n`;
+                }
+                const totalIrrev = globalNotEvacDeadEps.length + (!groupAnalytics ? globalNotEvacMiaEps.length : 0) + globalPowEps.length;
+                report += `    • Загальна кількість (200 + ЗБВ + полонені) – ${totalIrrev} в/сл.` + (!groupAnalytics ? ` (200: ${globalNotEvacDeadEps.length}, ЗБВ: ${globalNotEvacMiaEps.length}, полонені: ${globalPowEps.length})` : '') + `\n`;
 
                 navigator.clipboard.writeText(report).then(() => {
                     triggerNotification("Текстовий звіт скопійовано в буфер обміну!", "success");
@@ -4948,6 +4983,15 @@ const MedicalApp = (function() {
                                                 <span className="text-[#4c8ed9] font-sans text-[10px] font-semibold">ЗБВ:</span>
                                                 <span className="text-[#c5ddf8] font-bold">{stats.miaCount}</span>
                                             </span>
+                                            {stats.powCount > 0 && (
+                                                <>
+                                                    <span className="text-[#2e3138] font-mono">|</span>
+                                                    <span className="text-[#5eead4] text-xs flex items-center gap-1 font-mono" title="Полонені">
+                                                        <span className="text-[#2dd4bf] font-sans text-[10px] font-semibold">Полон:</span>
+                                                        <span className="text-[#99f6e4] font-bold">{stats.powCount}</span>
+                                                    </span>
+                                                </>
+                                            )}
                                         </div>
                                     ) : activeTab === "awol" ? (() => {
                                         const hasSearching = filterEvacStatuses.includes("В розшуку");
@@ -5623,6 +5667,7 @@ const MedicalApp = (function() {
                                         <label className="flex items-center gap-1.5 cursor-pointer select-none text-[#e7c574] text-xs font-semibold bg-[#101113] px-2 py-1 rounded-sm border border-[#2e3138] hover:border-[#3c404a]"><input type="checkbox" checked={dynFilters.showCombatTr} onChange={e => setDynFilters(p => ({...p, showCombatTr: e.target.checked}))} className="rounded-sm bg-[#101113] border-[#3c404a] text-[#d99b26] focus:ring-0 w-3.5 h-3.5"/> Бойові тр.</label>
                                         <label className="flex items-center gap-1.5 cursor-pointer select-none text-[#facc15] text-xs font-semibold bg-[#101113] px-2 py-1 rounded-sm border border-[#2e3138] hover:border-[#3c404a]"><input type="checkbox" checked={dynFilters.showNonCombatTr} onChange={e => setDynFilters(p => ({...p, showNonCombatTr: e.target.checked}))} className="rounded-sm bg-[#101113] border-[#3c404a] text-[#d99b26] focus:ring-0 w-3.5 h-3.5"/> Небойові тр.</label>
                                         <label className="flex items-center gap-1.5 cursor-pointer select-none text-[#9fc5ef] text-xs font-semibold bg-[#101113] px-2 py-1 rounded-sm border border-[#2e3138] hover:border-[#3c404a]"><input type="checkbox" checked={dynFilters.showMIA} onChange={e => setDynFilters(p => ({...p, showMIA: e.target.checked}))} className="rounded-sm bg-[#101113] border-[#3c404a] text-[#4c8ed9] focus:ring-0 w-3.5 h-3.5"/> ЗБВ</label>
+                                        <label className="flex items-center gap-1.5 cursor-pointer select-none text-[#5eead4] text-xs font-semibold bg-[#101113] px-2 py-1 rounded-sm border border-[#2e3138] hover:border-[#3c404a]"><input type="checkbox" checked={dynFilters.showPOW !== false} onChange={e => setDynFilters(p => ({...p, showPOW: e.target.checked}))} className="rounded-sm bg-[#101113] border-[#3c404a] text-[#14b8a6] focus:ring-0 w-3.5 h-3.5"/> Полонені</label>
                                         <label className="flex items-center gap-1.5 cursor-pointer select-none text-[#d8b4fe] text-xs font-semibold bg-[#101113] px-2 py-1 rounded-sm border border-[#2e3138] hover:border-[#3c404a]"><input type="checkbox" checked={dynFilters.showAWOL} onChange={e => setDynFilters(p => ({...p, showAWOL: e.target.checked}))} className="rounded-sm bg-[#101113] border-[#3c404a] text-[#8f5fb8] focus:ring-0 w-3.5 h-3.5"/> СЗЧ / Дезерт.</label>
                                     </div>
                                     
@@ -5776,6 +5821,7 @@ const MedicalApp = (function() {
                                                             { label: 'Бойові', data: chartData.actLocs.labels.map(l => chartData.actLocs.data[l]['Бойове']), backgroundColor: '#f59e0b' },
                                                             { label: 'Небойові', data: chartData.actLocs.labels.map(l => chartData.actLocs.data[l]['Небойове']), backgroundColor: '#fde047' },
                                                             { label: 'ЗБВ', data: chartData.actLocs.labels.map(l => chartData.actLocs.data[l]['ЗБВ']), backgroundColor: '#3b82f6' },
+                                                            { label: 'Полонені', data: chartData.actLocs.labels.map(l => chartData.actLocs.data[l]['Полонений']), backgroundColor: '#2dd4bf' },
                                                             { label: 'СЗЧ', data: chartData.actLocs.labels.map(l => chartData.actLocs.data[l]['СЗЧ']), backgroundColor: '#c026d3' },
                                                             { label: 'Дезертирство', data: chartData.actLocs.labels.map(l => chartData.actLocs.data[l]['Дезертирство']), backgroundColor: '#db2777' }
                                                         ]
@@ -5797,20 +5843,20 @@ const MedicalApp = (function() {
                                                 labels: [
                                                     ...(dynFilters.show200 ? ['Бойові 200'] : []), ...(dynFilters.show200pvr ? ['200 (ПВР)'] : []), ...(dynFilters.showNonCombatDead ? ['Небойові 200'] : []),
                                                     ...(dynFilters.showWound ? ['Поранення'] : []), ...(dynFilters.showCombatTr ? ['Бойові тр.'] : []), 
-                                                    ...(dynFilters.showNonCombatTr ? ['Небойові тр.'] : []), ...(dynFilters.showMIA ? ['ЗБВ'] : []), 
+                                                    ...(dynFilters.showNonCombatTr ? ['Небойові тр.'] : []), ...(dynFilters.showMIA ? ['ЗБВ'] : []), ...(dynFilters.showPOW !== false ? ['Полонені'] : []),
                                                     ...(dynFilters.showAWOL ? ['СЗЧ', 'Дезертирство'] : [])
                                                 ],
                                                 datasets: [{
                                                     data: [
                                                         ...(dynFilters.show200 ? [chartData.types.c200] : []), ...(dynFilters.show200pvr ? [chartData.types.c200pvr] : []), ...(dynFilters.showNonCombatDead ? [chartData.types.c200nc] : []),
                                                         ...(dynFilters.showWound ? [chartData.types.cWound] : []), ...(dynFilters.showCombatTr ? [chartData.types.cCombat] : []), 
-                                                        ...(dynFilters.showNonCombatTr ? [chartData.types.cNonCombat] : []), ...(dynFilters.showMIA ? [chartData.types.cMia] : []), 
+                                                        ...(dynFilters.showNonCombatTr ? [chartData.types.cNonCombat] : []), ...(dynFilters.showMIA ? [chartData.types.cMia] : []), ...(dynFilters.showPOW !== false ? [chartData.types.cPow] : []),
                                                         ...(dynFilters.showAWOL ? [chartData.types.cAwol, chartData.types.cDesert] : [])
                                                     ],
                                                     backgroundColor: [
                                                         ...(dynFilters.show200 ? ['#71717a'] : []), ...(dynFilters.show200pvr ? ['#4b5563'] : []), ...(dynFilters.showNonCombatDead ? ['#57534e'] : []),
                                                         ...(dynFilters.showWound ? ['#ef4444'] : []), ...(dynFilters.showCombatTr ? ['#f59e0b'] : []), 
-                                                        ...(dynFilters.showNonCombatTr ? ['#fde047'] : []), ...(dynFilters.showMIA ? ['#3b82f6'] : []), 
+                                                        ...(dynFilters.showNonCombatTr ? ['#fde047'] : []), ...(dynFilters.showMIA ? ['#3b82f6'] : []), ...(dynFilters.showPOW !== false ? ['#2dd4bf'] : []),
                                                         ...(dynFilters.showAWOL ? ['#c026d3', '#db2777'] : [])
                                                     ],
                                                     borderColor: '#17181b', borderWidth: 2, hoverOffset: 4
@@ -5896,7 +5942,7 @@ const MedicalApp = (function() {
                                                 datasets: [{
                                                     data: chartData.reasons.labels.map(r => {
                                                         const d = chartData.reasons.data[r];
-                                                        return d['200'] + d['200 ПВР'] + d['Неб. смерть'] + d['Поранення'] + d['Бойове'] + d['Небойове'] + d['ЗБВ'] + d['СЗЧ'] + d['Дезертирство'];
+                                                        return d['200'] + d['200 ПВР'] + d['Неб. смерть'] + d['Поранення'] + d['Бойове'] + d['Небойове'] + d['ЗБВ'] + (d['Полонений'] || 0) + d['СЗЧ'] + d['Дезертирство'];
                                                     }),
                                                     backgroundColor: chartData.reasons.labels.map(r => chartData.causeColors[r]),
                                                     borderColor: '#17181b', borderWidth: 2
@@ -5925,6 +5971,7 @@ const MedicalApp = (function() {
                                                     { label: 'Бойові', data: chartData.units.labels.map(u => chartData.units.data[u]['Бойове']), backgroundColor: '#f59e0b' },
                                                     { label: 'Небойові', data: chartData.units.labels.map(u => chartData.units.data[u]['Небойове']), backgroundColor: '#fde047' },
                                                     { label: 'ЗБВ', data: chartData.units.labels.map(u => chartData.units.data[u]['ЗБВ']), backgroundColor: '#3b82f6' },
+                                                    { label: 'Полонені', data: chartData.units.labels.map(u => chartData.units.data[u]['Полонений']), backgroundColor: '#2dd4bf' },
                                                     { label: 'СЗЧ', data: chartData.units.labels.map(u => chartData.units.data[u]['СЗЧ']), backgroundColor: '#c026d3' },
                                                     { label: 'Дезертирство', data: chartData.units.labels.map(u => chartData.units.data[u]['Дезертирство']), backgroundColor: '#db2777' }
                                                 ]
@@ -6182,7 +6229,7 @@ const MedicalApp = (function() {
                                                     const newType = e.target.value;
                                                     if (isEditOpen && currentEpisode) {
                                                         const oldType = currentEpisode.lossType;
-                                                        if (isAny300(oldType) && (isAny200(newType) || newType === 'Зниклий безвісти (ЗБВ)')) {
+                                                        if (isAny300(oldType) && (isAny200(newType) || newType === 'Зниклий безвісти (ЗБВ)' || newType === 'Полонений')) {
                                                             setHasReport(false);
                                                             setWeaponStatus("");
                                                         }
@@ -6204,13 +6251,7 @@ const MedicalApp = (function() {
                                                     setLossType(newType);
                                                 }} className="w-full bg-[#17181b] border border-[#2e3138] focus:border-[#4c8ed9] rounded-sm px-3 py-2 text-xs font-bold text-[#e6edf3] outline-none cursor-pointer">
                                                     <option value="">-- Оберіть тип події --</option>
-                                                    {LOSS_TYPES.filter(type => {
-                                                        if (type === "200 (від ран)") {
-                                                            const activeUnevac = soldierHistory.find(e => e.evacStatus === 'Не евакуйований' && isAny300(e.lossType));
-                                                            return !!activeUnevac;
-                                                        }
-                                                        return true;
-                                                    }).map(type => <option key={type} value={type}>{type}</option>)}
+                                                    {LOSS_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
                                                 </select>
                                             </div>
                                             
@@ -6286,7 +6327,7 @@ const MedicalApp = (function() {
                                             </div>
                                         )}
 
-                                        {!isAwol(lossType) && lossType !== "Зниклий безвісти (ЗБВ)" && (
+                                        {!isAwol(lossType) && lossType !== "Зниклий безвісти (ЗБВ)" && lossType !== "Полонений" && (
                                             <div className="bg-[#101113] border border-[#2e3138] rounded-sm p-4 space-y-3">
                                                 <div>
                                                     <label className="text-[10px] text-[#b8bec8] font-bold uppercase font-mono tracking-wider block mb-1.5">Статус евакуації</label>
